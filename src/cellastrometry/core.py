@@ -211,7 +211,8 @@ class VolumeIndex:
                 hq, hcode = hq[own], hcode[own]
                 if f is not None:
                     f.parent.mkdir(parents=True, exist_ok=True)
-                    tmp = f.with_name(f.stem + ".partial.npz")
+                    # unique temp name: parallel workers may build the same tile at once
+                    tmp = f.with_name(f"{f.stem}.{os.getpid()}.{time.time_ns()}.partial.npz")
                     np.savez(tmp, hq=hq, hcode=hcode)
                     tmp.replace(f)
             part = CodePart(hq, hcode, (lo, hi))

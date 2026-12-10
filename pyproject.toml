@@ -1,6 +1,6 @@
 [project]
 name = "cell-astrometry"
-version = "0.2.0"
+version = "0.2.1"
 description = "Blind slice-to-volume localization of cells, using the Astrometry.net approach: find where a 2D imaging plane sits inside a 3D cell volume, with no starting pose."
 readme = "README.md"
 license = "MIT"
