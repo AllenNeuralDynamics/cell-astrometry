@@ -36,6 +36,33 @@ if res.accepted:
 `window_search` handles sparse slices. It searches a small window around a pose predicted from another solved slice
 (e.g. another plane of the same session), with the lateral map frozen.
 
+### Stacks of slices (`localize_stack`)
+
+Multi-plane imaging gives several slices that share one lateral map and lie along one optical axis at known offsets.
+`localize_stack` solves them anchor first:
+
+1. Search one or two **anchor** slices blind, chosen from the middle of the stack (the top is often sparse and the
+   bottom may be cut off), ties broken by point count.
+2. **Predict** the other slices from the solved ones: the shared lateral map, plus an axis fit (2+ solved slices) or
+   the solved slice's normal times an axial-ratio range (one slice).
+3. Score a **window** of translations, small rotations and scales around each prediction, with early pruning. This
+   takes seconds per slice.
+4. If the window abstains or its best pose is on the window edge, search a **wide window**, then fall back to a
+   **blind** search.
+5. **Flag** poses that needed the wide window or the fallback, or that deviate from the prediction beyond set
+   tolerances. Flagged slices are never used to predict others.
+
+```python
+from cellastrometry import StackConfig, localize, localize_stack
+
+def blind(name):
+    r = localize(slices[name], volume)
+    return dict(accepted=r.accepted, pose=r.pose, llr=r.llr, other_basin_llr=r.other_basin_llr,
+                log_n=r.log_n, n_poses=r.n_hypotheses)
+
+res = localize_stack(slices, offsets_um, volume, blind, stack=StackConfig(n_anchors=1))
+```
+
 ## Priors (all optional)
 
 | Prior | Default | Note |
