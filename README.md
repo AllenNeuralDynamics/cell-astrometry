@@ -77,8 +77,9 @@ res = localize_stack(slices, offsets_um, volume, blind, stack=StackConfig(n_anch
 
 On four mice (in vivo 2-photon planes → HCR spatial-transcriptomics volumes of ~100,000 cells), the AIND benchmark
 capsule ([hcr-fov-blind-localize](https://github.com/AllenNeuralDynamics/hcr-fov-blind-localize)) gives:
-- 13/14 first sessions solved blind;
-- 91/95 session-planes accepted with warm starts, 0 wrong;
+- every session-plane searched blind: 86/94 correct, 0 wrong (all misses are slices with < 100 cells);
+- `localize_stack`, one blind slice per session and the rest predicted: **95/95 correct, 0 wrong**, 27 s per
+  predicted slice; wrong slices (rotated, mirrored, other animal) searched in the same windows: 0/30 accepted;
 - whole-volume searches with no location prior solved;
 - negative controls (a slice searched in another animal's volume) never accepted.
 
