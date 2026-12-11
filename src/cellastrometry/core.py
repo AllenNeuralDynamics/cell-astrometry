@@ -155,6 +155,8 @@ def build_codes(hcr: np.ndarray, idx: np.ndarray, cfg: Config) -> tuple[np.ndarr
     """
     dmin, dmax = cfg.hcr_quad_d
     sub = hcr[idx]
+    if len(sub) < 4:                                   # empty or near-empty tile (e.g. thin tissue in a depth band)
+        return np.zeros((0, 4), np.int32), np.zeros((0, 4), np.float32)
     hq, z0s = [], np.arange(sub[:, 0].min(), sub[:, 0].max(), cfg.slab_step)
     for k, z0 in enumerate(z0s):
         loc = np.flatnonzero((sub[:, 0] >= z0) & (sub[:, 0] < z0 + cfg.slab_w))
